@@ -5,6 +5,9 @@ export const common: CommonTranslations = {
     copyright: '© {{year}} Portfolio. All rights reserved.',
     madeWith: 'Made with <heart>♥</heart> and lots of coffee',
   },
+  nav: {
+    logo: 'Portfolio',
+  },
   dialog: {
     close: 'Close',
   },

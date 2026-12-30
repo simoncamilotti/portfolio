@@ -12,9 +12,8 @@ describe('Navbar', () => {
   it('should render a link to dashboard', () => {
     renderNavbar();
 
-    const links = screen.getAllByRole('link');
-    const homeLink = links.find((link) => link.getAttribute('href') === '/');
-    expect(homeLink).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Accueil' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: 'Portfolio' }).getAttribute('href')).toBe('/');
   });
 
   it('should render the logout button', () => {

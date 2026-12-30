@@ -20,6 +20,7 @@ export const studio: StudioTranslations = {
     shared: 'Shared',
     modifiedOn: 'Modified on {{date}}',
     menu: {
+      label: 'Actions on “{{title}}”',
       open: 'Open',
       setPublic: 'Set as public',
       revokeLink: 'Revoke link',

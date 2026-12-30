@@ -42,10 +42,17 @@ export const ProjectsGrid: FunctionComponent<ProjectsGridProps> = ({
       if (!data) return null;
       return (
         <div className="flex justify-end gap-1 items-center h-full">
-          <button className="h-7 w-7" onClick={() => onEdit(data)}>
+          <button
+            type="button"
+            aria-label={t('projects.dialog.editTitle')}
+            className="h-7 w-7"
+            onClick={() => onEdit(data)}
+          >
             <Pencil className="w-3.5 h-3.5" />
           </button>
           <button
+            type="button"
+            aria-label={t('projects.dialog.deleteTitle')}
             className="h-7 w-7 text-destructive hover:text-destructive"
             onClick={() => onDelete(data)}
           >
@@ -54,7 +61,7 @@ export const ProjectsGrid: FunctionComponent<ProjectsGridProps> = ({
         </div>
       );
     },
-    [onEdit, onDelete],
+    [onEdit, onDelete, t],
   );
 
   const columnDefs = useMemo<Array<ColDef<ProjectDto>>>(

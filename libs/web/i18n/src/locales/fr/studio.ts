@@ -18,6 +18,7 @@ export const studio = {
     shared: 'Partagé',
     modifiedOn: 'Modifié le {{date}}',
     menu: {
+      label: 'Actions sur « {{title}} »',
       open: 'Ouvrir',
       setPublic: 'Définir comme public',
       revokeLink: 'Révoquer le lien',

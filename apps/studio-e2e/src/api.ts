@@ -40,3 +40,20 @@ export async function createResume(
   }
   return resume;
 }
+
+export interface E2eProject {
+  id: string;
+  title: string;
+}
+
+export async function createProject(project: {
+  title: string;
+  description?: string;
+  repoUrl?: string;
+}): Promise<E2eProject> {
+  const response = await apiRequest('POST', '/api/projects', { tags: ['e2e'], ...project });
+  if (response.status !== 201) {
+    throw new Error(`Project creation: HTTP ${response.status}.`);
+  }
+  return (await response.json()) as E2eProject;
+}

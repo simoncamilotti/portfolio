@@ -1,5 +1,5 @@
 import type { ProjectDto } from '@repo/contracts';
-import type { FunctionComponent } from 'react';
+import { type FunctionComponent, useId } from 'react';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -17,18 +17,22 @@ export const ProjectForm: FunctionComponent<ProjectFormProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation('studio');
+  const id = useId();
   const { control, isValid, isEditing, onSubmit } = useProjectForm({ project, onSuccess });
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">{t('projects.form.title')} *</label>
+        <label htmlFor={`${id}-title`} className="text-sm font-medium text-foreground">
+          {t('projects.form.title')} *
+        </label>
         <Controller
           name="title"
           control={control}
           render={({ field }) => (
             <input
               {...field}
+              id={`${id}-title`}
               placeholder={t('projects.form.titlePlaceholder')}
               required
               className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
@@ -38,7 +42,7 @@ export const ProjectForm: FunctionComponent<ProjectFormProps> = ({
         />
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">
+        <label htmlFor={`${id}-description`} className="text-sm font-medium text-foreground">
           {t('projects.form.description')}
         </label>
         <Controller
@@ -47,6 +51,7 @@ export const ProjectForm: FunctionComponent<ProjectFormProps> = ({
           render={({ field }) => (
             <textarea
               {...field}
+              id={`${id}-description`}
               placeholder={t('projects.form.descriptionPlaceholder')}
               rows={3}
               className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground resize-none"
@@ -55,28 +60,37 @@ export const ProjectForm: FunctionComponent<ProjectFormProps> = ({
         />
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">{t('projects.form.tags')}</label>
+        <label htmlFor={`${id}-tags`} className="text-sm font-medium text-foreground">
+          {t('projects.form.tags')}
+        </label>
         <Controller
           name="tags"
           control={control}
           render={({ field }) => (
             <input
               {...field}
+              id={`${id}-tags`}
+              aria-describedby={`${id}-tags-hint`}
               placeholder={t('projects.form.tagsPlaceholder')}
               className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
             />
           )}
         />
-        <p className="text-[11px] text-muted-foreground">{t('projects.form.tagsHint')}</p>
+        <p id={`${id}-tags-hint`} className="text-[11px] text-muted-foreground">
+          {t('projects.form.tagsHint')}
+        </p>
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">{t('projects.form.repoUrl')}</label>
+        <label htmlFor={`${id}-repoUrl`} className="text-sm font-medium text-foreground">
+          {t('projects.form.repoUrl')}
+        </label>
         <Controller
           name="repoUrl"
           control={control}
           render={({ field }) => (
             <input
               {...field}
+              id={`${id}-repoUrl`}
               placeholder="https://github.com/..."
               type="url"
               className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
@@ -85,13 +99,16 @@ export const ProjectForm: FunctionComponent<ProjectFormProps> = ({
         />
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">{t('projects.form.url')}</label>
+        <label htmlFor={`${id}-url`} className="text-sm font-medium text-foreground">
+          {t('projects.form.url')}
+        </label>
         <Controller
           name="url"
           control={control}
           render={({ field }) => (
             <input
               {...field}
+              id={`${id}-url`}
               placeholder="https://mon-projet.com"
               type="url"
               className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
