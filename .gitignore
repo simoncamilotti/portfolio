@@ -63,3 +63,5 @@ libs/shared/api-client/src/generated
 
 # Playwright
 playwright-report
+vitest.config.*.timestamp*
+.vitest
