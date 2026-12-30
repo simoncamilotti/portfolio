@@ -14,6 +14,8 @@ export interface StartApiOptions {
   /** Stands in for Google's reCAPTCHA verification (docs/adr/0003-contact-form.md). */
   recaptchaVerifyUrl: string;
   timeoutMs: number;
+  /** Additional variables, for a test that needs its own API. */
+  env?: Record<string, string>;
 }
 
 /** Recipient of the contact form messages in e2e: the tests find them in Mailpit. */
@@ -62,6 +64,7 @@ export async function startApi(options: StartApiOptions): Promise<RunningApi> {
         RECAPTCHA_SECRET_KEY: 'e2e',
         RECAPTCHA_VERIFY_URL: options.recaptchaVerifyUrl,
         CORS_ORIGINS: options.webUrls.join(','),
+        ...options.env,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     },

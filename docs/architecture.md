@@ -135,6 +135,9 @@ Les e2e utilisent la base `E2E_DATABASE_URL` et des données uniques par test ; 
 jamais vidée. La session du navigateur est injectée à partir d'un jeton du faux émetteur, qui
 répond aussi à la vérification reCAPTCHA.
 
+`tracing.e2e.ts` vérifie que les spans de Prisma et de PostgreSQL sont bien exportés : une version
+d'OpenTelemetry incompatible avec une instrumentation la rend muette, sans erreur.
+
 ## Livraison
 
 - CI ([`.github/workflows/main.yml`](../.github/workflows/main.yml)), par les workflows
