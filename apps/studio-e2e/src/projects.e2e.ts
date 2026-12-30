@@ -46,6 +46,25 @@ test.describe('projects page', () => {
     await expect(page.getByRole('row').filter({ hasText: project.title })).toBeHidden();
   });
 
+  test('clears a link left empty', async ({ page }) => {
+    const project = await createProject({
+      title: uniqueTitle('Projet'),
+      repoUrl: 'https://github.com/example/e2e',
+    });
+    const row = page.getByRole('row').filter({ hasText: project.title });
+
+    await page.goto('/projects');
+    await expect(row.getByRole('link')).toHaveCount(1);
+    await row.getByRole('button', { name: 'Modifier le projet' }).click();
+    await page.getByRole('dialog').getByLabel('Lien du dépôt Git').clear();
+    await page.getByRole('button', { name: 'Mettre à jour' }).click();
+    await expect(page.getByText('Projet mis à jour')).toBeVisible();
+
+    await page.reload();
+    await expect(row).toBeVisible();
+    await expect(row.getByRole('link')).toHaveCount(0);
+  });
+
   test('deletes a project after confirmation', async ({ page }) => {
     const project = await createProject({ title: uniqueTitle('Projet') });
     const row = page.getByRole('row').filter({ hasText: project.title });

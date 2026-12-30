@@ -54,20 +54,28 @@ export const useProjectForm = ({ project, onSuccess }: UseProjectFormProps) => {
       .map((tag) => tag.trim())
       .filter(Boolean);
 
-    const payload = {
-      title: data.title,
-      description: data.description || undefined,
-      tags,
-      url: data.url || undefined,
-      repoUrl: data.repoUrl || undefined,
-    };
-
     try {
       if (project) {
-        await updateProjectMutation.mutateAsync({ projectId: project.id, data: payload });
+        await updateProjectMutation.mutateAsync({
+          projectId: project.id,
+          // `null` clears the field: a missing one would be left unchanged.
+          data: {
+            title: data.title,
+            description: data.description || null,
+            tags,
+            url: data.url || null,
+            repoUrl: data.repoUrl || null,
+          },
+        });
         toast.success(t('projects.toast.updated'));
       } else {
-        await createProjectMutation.mutateAsync(payload);
+        await createProjectMutation.mutateAsync({
+          title: data.title,
+          description: data.description || undefined,
+          tags,
+          url: data.url || undefined,
+          repoUrl: data.repoUrl || undefined,
+        });
         toast.success(t('projects.toast.created'));
       }
       reset({ ...defaultValues });
