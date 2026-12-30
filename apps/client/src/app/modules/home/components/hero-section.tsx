@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Github, Linkedin } from '@repo/ui/components/brand-icons';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import type { FunctionComponent } from 'react';

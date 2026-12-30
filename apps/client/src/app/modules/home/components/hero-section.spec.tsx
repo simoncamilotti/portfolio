@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 
 import { HeroSection } from './hero-section.js';
 
-vi.mock('framer-motion', () => ({
+vi.mock('motion/react', () => ({
   motion: {
     div: ({ children, initial, animate, transition, ...props }: any) => (
       <div {...props}>{children}</div>

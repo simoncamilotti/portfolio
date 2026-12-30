@@ -1,5 +1,5 @@
 import type { ResumeDto } from '@repo/contracts';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Download, Eye, Globe, Link as LinkIcon } from 'lucide-react';
 import type { FunctionComponent } from 'react';
 import { useTranslation } from 'react-i18next';
