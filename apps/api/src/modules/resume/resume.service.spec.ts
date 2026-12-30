@@ -6,12 +6,14 @@ import { ResumeMapper } from './resume.mapper.js';
 import { ResumeService } from './resume.service.js';
 
 const mockPrismaService = {
+  $transaction: vi.fn((run: (transaction: unknown) => unknown) => run(mockPrismaService)),
   resume: {
     findMany: vi.fn(),
     findFirst: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    updateMany: vi.fn(),
     delete: vi.fn(),
   },
 };
@@ -188,72 +190,40 @@ describe('ResumeService', () => {
     });
   });
 
-  describe('setPublic', () => {
-    it('should unpublish existing public resume and publish the target', async () => {
-      const dto = { isPublic: true };
-      const currentPublicResume = { ...mockResume, id: 'uuid-public', isPublic: true };
-      const updatedResume = { ...mockResume, ...dto };
-      const updatedDto = { ...mockResumeDetailDto, isPublic: true };
+  describe('public resume', () => {
+    const unpublishAll = { where: { isPublic: true }, data: { isPublic: false } };
+
+    beforeEach(() => {
       mockPrismaService.resume.findUnique.mockResolvedValue(mockResume);
-      mockPrismaService.resume.findFirst.mockResolvedValue(currentPublicResume);
-      mockPrismaService.resume.update.mockResolvedValue(updatedResume);
-      mockResumeMapper.toResumeDetailDto
-        .mockReturnValueOnce(mockResumeDetailDto)
-        .mockReturnValueOnce(updatedDto);
+      mockResumeMapper.toResumeDetailDto.mockReturnValue(mockResumeDetailDto);
+    });
 
-      const result = await service.setPublic('uuid-1', dto);
+    it.each([
+      ['create', () => service.create({ title: 'Mon CV', isPublic: true }), 'create'],
+      ['update', () => service.update('uuid-1', { isPublic: true }), 'update'],
+      ['setPublic', () => service.setPublic('uuid-1', { isPublic: true }), 'update'],
+    ] as const)(
+      '%s unpublishes the others first, in one transaction',
+      async (_name, act, write) => {
+        await act();
 
-      expect(result).toEqual(updatedDto);
-      expect(mockPrismaService.resume.findFirst).toHaveBeenCalledWith({
-        where: { isPublic: true },
-      });
+        const { updateMany, [write]: writeMock } = mockPrismaService.resume;
+        expect(mockPrismaService.$transaction).toHaveBeenCalledTimes(1);
+        expect(updateMany).toHaveBeenCalledWith(unpublishAll);
+        expect(updateMany.mock.invocationCallOrder[0]).toBeLessThan(
+          writeMock.mock.invocationCallOrder[0] ?? 0,
+        );
+      },
+    );
+
+    it('leaves the public resume alone when unpublishing or editing another one', async () => {
+      await service.setPublic('uuid-1', { isPublic: false });
+      await service.update('uuid-1', { title: 'Nouveau titre' });
+
+      expect(mockPrismaService.resume.updateMany).not.toHaveBeenCalled();
       expect(mockPrismaService.resume.update).toHaveBeenCalledWith({
-        where: { id: currentPublicResume.id },
+        where: { id: 'uuid-1' },
         data: { isPublic: false },
-      });
-      expect(mockPrismaService.resume.update).toHaveBeenCalledWith({
-        where: { id: 'uuid-1' },
-        data: dto,
-      });
-    });
-
-    it('should publish even when no current public resume exists', async () => {
-      const dto = { isPublic: true };
-      const updatedResume = { ...mockResume, ...dto };
-      const updatedDto = { ...mockResumeDetailDto, isPublic: true };
-      mockPrismaService.resume.findUnique.mockResolvedValue(mockResume);
-      mockPrismaService.resume.findFirst.mockResolvedValue(null);
-      mockPrismaService.resume.update.mockResolvedValue(updatedResume);
-      mockResumeMapper.toResumeDetailDto
-        .mockReturnValueOnce(mockResumeDetailDto)
-        .mockReturnValueOnce(updatedDto);
-
-      const result = await service.setPublic('uuid-1', dto);
-
-      expect(result).toEqual(updatedDto);
-      expect(mockPrismaService.resume.findFirst).toHaveBeenCalledWith({
-        where: { isPublic: true },
-      });
-      expect(mockPrismaService.resume.update).toHaveBeenCalledTimes(1);
-    });
-
-    it('should unpublish without looking for current public resume', async () => {
-      const dto = { isPublic: false };
-      const updatedResume = { ...mockResume, isPublic: false };
-      const updatedDto = { ...mockResumeDetailDto, isPublic: false };
-      mockPrismaService.resume.findUnique.mockResolvedValue(mockResume);
-      mockPrismaService.resume.update.mockResolvedValue(updatedResume);
-      mockResumeMapper.toResumeDetailDto
-        .mockReturnValueOnce(mockResumeDetailDto)
-        .mockReturnValueOnce(updatedDto);
-
-      const result = await service.setPublic('uuid-1', dto);
-
-      expect(result).toEqual(updatedDto);
-      expect(mockPrismaService.resume.findFirst).not.toHaveBeenCalled();
-      expect(mockPrismaService.resume.update).toHaveBeenCalledWith({
-        where: { id: 'uuid-1' },
-        data: dto,
       });
     });
 
