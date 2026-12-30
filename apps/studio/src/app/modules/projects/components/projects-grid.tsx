@@ -147,6 +147,7 @@ export const ProjectsGrid: FunctionComponent<ProjectsGridProps> = ({
         rowHeight={ROW_HEIGHT}
         headerHeight={HEADER_HEIGHT}
         animateRows
+        ensureDomOrder
         domLayout="normal"
       />
     </div>

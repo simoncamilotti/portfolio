@@ -7,7 +7,7 @@ export const agTheme = themeQuartz.withParams({
   borderColor: 'hsl(240 10% 13%)',
   rowHoverColor: 'hsl(240 12% 10%)',
   selectedRowBackgroundColor: 'hsl(245 58% 61% / 0.1)',
-  fontFamily: 'Inter, sans-serif',
+  fontFamily: 'inherit',
   fontSize: 13,
   headerFontSize: 12,
   headerFontWeight: 500,

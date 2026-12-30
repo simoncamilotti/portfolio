@@ -51,6 +51,7 @@ test.describe('projects page', () => {
     await page.keyboard.press('Escape');
 
     await header.getByText('Titre').click();
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
     await expect(titles).toHaveText([`A ${suffix}`, `B ${suffix}`]);
     await header.getByText('Titre').click();
     await expect(titles).toHaveText([`B ${suffix}`, `A ${suffix}`]);
