@@ -17,7 +17,7 @@ export const HomePage: FunctionComponent = () => {
   return (
     <>
       <PageBreadcrumb breadcrumbItems={breadcrumbItems} />
-      <div className="pt-20 pb-24 relative overflow-hidden">Homepage</div>
+      <div className="pt-6 pb-24 relative overflow-hidden">Homepage</div>
     </>
   );
 };

@@ -31,6 +31,15 @@ test.describe('signed in', () => {
     await expect(page.getByRole('button', { name: 'Déconnexion' })).toBeVisible();
   });
 
+  test('goes back home with the breadcrumb', async ({ page }) => {
+    await page.goto('/projects');
+
+    // The navigation bar is fixed: the click fails if it covers the breadcrumb.
+    await page.getByRole('main').getByRole('link', { name: 'Accueil' }).click();
+
+    await expect(page).toHaveURL('/');
+  });
+
   test('sends unknown routes back home', async ({ page }) => {
     await page.goto('/unknown-page');
 

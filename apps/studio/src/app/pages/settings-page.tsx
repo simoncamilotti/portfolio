@@ -22,8 +22,8 @@ export const SettingsPage: FunctionComponent = () => {
   return (
     <>
       <PageBreadcrumb breadcrumbItems={breadcrumbItems} />
-      <div className="pt-20 pb-24 relative overflow-hidden">
-        <div className="max-w-2xl mx-auto px-4">
+      <div className="pt-6 pb-24 relative overflow-hidden">
+        <div className="max-w-2xl mx-auto">
           <FeatureFlagList />
         </div>
       </div>

@@ -6,7 +6,7 @@ export const Footer: FunctionComponent = () => {
 
   return (
     <footer className="border-t border-border/50 py-10 no-print">
-      <div className="max-w-7xl mx-auto flex items-center justify-between text-[13px] text-muted-foreground">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between text-[13px] text-muted-foreground">
         <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
         <span>
           <Trans
