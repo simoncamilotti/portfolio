@@ -2,7 +2,7 @@
 # API image. Build context: the repository root.
 #   Start the API:        (default command)
 #   Apply the migrations: node_modules/.bin/prisma migrate deploy   (run by a Kubernetes Job, never at startup)
-ARG NODE_IMAGE=node:24.22.1-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
+ARG NODE_IMAGE=node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 
 FROM ${NODE_IMAGE} AS build
 ENV NX_DAEMON=false NX_NO_CLOUD=true LEFTHOOK=0
