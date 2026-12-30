@@ -4,7 +4,7 @@ import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailerModule, type MailerOptions } from '@nestjs-modules/mailer';
-import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter.js';
+import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.adapter.js';
 
 import type { Env } from '../../config/env.js';
 import { ContactController } from './contact.controller.js';
