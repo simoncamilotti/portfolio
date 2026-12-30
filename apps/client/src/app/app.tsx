@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { MotionConfig } from 'motion/react';
 import type { FunctionComponent } from 'react';
 import React from 'react';
 
@@ -15,7 +16,10 @@ export const App: FunctionComponent = () => {
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>
         <FeatureFlagsProvider>
-          <RouterProvider router={router} />
+          {/* Without movement when the system asks for reduced motion. */}
+          <MotionConfig reducedMotion="user">
+            <RouterProvider router={router} />
+          </MotionConfig>
         </FeatureFlagsProvider>
       </QueryClientProvider>
     </React.StrictMode>

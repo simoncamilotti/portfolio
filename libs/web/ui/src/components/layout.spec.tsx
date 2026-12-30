@@ -24,7 +24,7 @@ describe('Layout', () => {
       </Layout>,
     );
 
-    expect(screen.getByTestId('page')).toBeDefined();
+    expect(screen.getByRole('main').contains(screen.getByTestId('page'))).toBe(true);
   });
 
   it('should render the Footer', () => {
