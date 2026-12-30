@@ -14,6 +14,16 @@ describe('feature flags', () => {
     expect(response.status).toBe(401);
   });
 
+  it('answers 409 when the key is taken', async () => {
+    const body = { key: `e2e-${randomUUID()}`, enabled: true };
+    await request('POST', '/api/feature-flags', { user, body });
+
+    const response = await request('POST', '/api/feature-flags', { user, body });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ title: 'Conflict', status: 409 });
+  });
+
   it('lists the flags by key', async () => {
     const suffix = randomUUID();
     for (const key of [`e2e-b-${suffix}`, `e2e-a-${suffix}`]) {

@@ -1,7 +1,8 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../../common/database/prisma.service.js';
 
+import { Prisma } from '../../generated/prisma/client.js';
 import { FeatureFlagMapper } from './feature-flag.mapper.js';
 import { FeatureFlagService } from './feature-flag.service.js';
 
@@ -9,6 +10,7 @@ const mockPrismaService = {
   featureFlag: {
     findMany: vi.fn(),
     findUnique: vi.fn(),
+    create: vi.fn(),
     update: vi.fn(),
   },
 };
@@ -64,6 +66,28 @@ describe('FeatureFlagService', () => {
       const result = await service.findAll();
 
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('create', () => {
+    it('should answer a conflict when the key is taken', async () => {
+      mockPrismaService.featureFlag.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: 'test',
+        }),
+      );
+
+      await expect(service.create({ key: 'projects', enabled: true })).rejects.toThrow(
+        ConflictException,
+      );
+    });
+
+    it('should let the other errors through', async () => {
+      const error = new Error('Connection lost');
+      mockPrismaService.featureFlag.create.mockRejectedValue(error);
+
+      await expect(service.create({ key: 'projects', enabled: true })).rejects.toBe(error);
     });
   });
 
