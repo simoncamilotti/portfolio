@@ -14,21 +14,22 @@
     },
     "apps/api": {
       "entry": ["src/main.ts", "src/instrumentation.ts", "src/generate-openapi.ts"],
-      "ignoreDependencies": ["pino-pretty", "handlebars", "nodemailer"]
+      "ignoreDependencies": ["pino-pretty"]
     },
     "apps/client": {
-      "entry": ["src/main.tsx", "src/styles.css", "src/routes/**/*.tsx"],
-      "ignore": ["types/window.d.ts"],
+      "entry": ["src/styles.css", "src/routes/**/*.tsx"],
       "ignoreDependencies": ["tailwindcss"]
     },
     "apps/studio": {
-      "entry": ["src/main.tsx", "src/styles.css", "src/routes/**/*.tsx"],
+      "entry": ["src/styles.css", "src/routes/**/*.tsx"],
       "ignoreDependencies": ["tailwindcss"]
     },
     "apps/client-e2e": {
+      "playwright": false,
       "entry": ["playwright.config.ts", "src/**/*.ts"]
     },
     "apps/studio-e2e": {
+      "playwright": false,
       "entry": ["playwright.config.ts", "src/**/*.ts"]
     },
     "libs/shared/api-client": {
@@ -36,7 +37,7 @@
       "ignoreDependencies": ["@tanstack/react-query", "@faker-js/faker", "msw"]
     },
     "apps/api-e2e": {
-      "entry": ["vitest.e2e.config.ts", "src/**/*.ts"]
+      "entry": ["src/**/*.ts"]
     },
     "tools/workspace-plugin": {
       "entry": ["src/generators/*/*.ts"]
@@ -45,7 +46,7 @@
       "entry": ["src/components/*.tsx", "src/lib/*.ts"]
     }
   },
-  "ignore": ["apps/api/src/generated/**", "apps/*/src/route-tree.gen.ts"],
+  "ignore": ["apps/*/src/route-tree.gen.ts"],
   "rules": {
     "duplicates": "off"
   }
