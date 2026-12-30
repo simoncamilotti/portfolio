@@ -82,7 +82,9 @@ describe('ResumeService', () => {
       const result = await service.findAll();
 
       expect(result).toEqual(mappedResult);
-      expect(mockPrismaService.resume.findMany).toHaveBeenCalled();
+      expect(mockPrismaService.resume.findMany).toHaveBeenCalledWith({
+        orderBy: { createdAt: 'desc' },
+      });
       expect(mockResumeMapper.toResumeDtoList).toHaveBeenCalledWith([mockResume]);
     });
 

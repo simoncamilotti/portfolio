@@ -16,7 +16,7 @@ export class FeatureFlagService {
   ) {}
 
   async findAll(): Promise<FeatureFlagDto[]> {
-    const flags = await this._prismaService.featureFlag.findMany();
+    const flags = await this._prismaService.featureFlag.findMany({ orderBy: { key: 'asc' } });
     return this._featureFlagMapper.toFeatureFlagDtoList(flags);
   }
 
