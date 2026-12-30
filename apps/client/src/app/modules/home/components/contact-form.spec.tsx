@@ -1,64 +1,88 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import i18n from 'i18next';
 
+import type { FormStatus } from '../hooks/use-contact-form.hook.js';
 import { ContactForm } from './contact-form.js';
 
-const mockOnSubmit = vi.fn((e: Event) => e.preventDefault());
+const setStatus = vi.fn();
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+const renderForm = (status: FormStatus = 'idle') =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ContactForm status={status} setStatus={setStatus} />
+    </QueryClientProvider>,
+  );
 
-vi.mock('../hooks/use-contact-form.hook.js', () => ({
-  useContactForm: () => ({
-    isValid: true,
-    control: undefined,
-    onSubmit: mockOnSubmit,
-  }),
-}));
-
-vi.mock('react-hook-form', () => ({
-  Controller: ({ render: renderFn, name }: any) =>
-    renderFn({
-      field: { name, value: '', onChange: vi.fn(), onBlur: vi.fn(), ref: vi.fn() },
-      fieldState: {},
-    }),
-}));
+const fill = (label: string, value: string) => {
+  const field = screen.getByLabelText(label);
+  fireEvent.change(field, { target: { value } });
+  fireEvent.blur(field);
+};
 
 describe('ContactForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
+  afterEach(() => i18n.changeLanguage('fr'));
 
-  it('should render all form fields', () => {
-    render(<ContactForm status="idle" setStatus={vi.fn()} />);
+  it('should label every field', () => {
+    renderForm();
 
-    expect(screen.getByPlaceholderText('contact.form.name')).toBeDefined();
-    expect(screen.getByPlaceholderText('contact.form.email')).toBeDefined();
-    expect(screen.getByPlaceholderText('contact.form.subject')).toBeDefined();
-    expect(screen.getByPlaceholderText('contact.form.message')).toBeDefined();
+    for (const label of ['Votre nom', 'Votre email', 'Sujet', 'Votre message']) {
+      expect(screen.getByLabelText(label).getAttribute('aria-invalid')).toBe('false');
+    }
   });
 
-  it('should render the submit button', () => {
-    render(<ContactForm status="idle" setStatus={vi.fn()} />);
+  it.each([
+    ['fr', 'Votre nom', '', 'Le nom est requis'],
+    ['fr', 'Votre email', 'abc', 'Adresse email invalide'],
+    ['fr', 'Sujet', 'a'.repeat(201), 'Ce texte est trop long'],
+    ['en', 'Your name', '', 'Your name is required'],
+    ['en', 'Your email', 'abc', 'Invalid email address'],
+    ['en', 'Your message', 'short', 'The message must be at least 10 characters long'],
+  ])('should explain in %s an error of "%s"', async (language, label, value, message) => {
+    await i18n.changeLanguage(language);
+    renderForm();
 
-    expect(screen.getByText('contact.form.submit')).toBeDefined();
+    fill(label, value);
+
+    const error = await screen.findByText(message);
+    const field = screen.getByLabelText(label);
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(field.getAttribute('aria-describedby')).toBe(error.id);
   });
 
-  it('should disable the submit button when status is loading', () => {
-    render(<ContactForm status="loading" setStatus={vi.fn()} />);
+  it('should send a valid message', async () => {
+    renderForm();
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Envoyer' });
+    expect(submit.disabled).toBe(true);
 
-    expect(screen.getByText('contact.form.submit').closest('button')!.disabled).toBe(true);
+    fill('Votre nom', 'Ada');
+    fill('Votre email', 'ada@example.com');
+    fill('Sujet', 'Bonjour');
+    fill('Votre message', 'Un message assez long');
+    await waitFor(() => expect(submit.disabled).toBe(false));
+    fireEvent.click(submit);
+
+    await waitFor(() => expect(setStatus).toHaveBeenLastCalledWith('success'));
   });
 
-  it('should show error message when status is error', () => {
-    render(<ContactForm status="error" setStatus={vi.fn()} />);
+  it('should disable the submit button while sending', () => {
+    renderForm('loading');
 
-    expect(screen.getByText('contact.error')).toBeDefined();
+    expect(screen.getByRole<HTMLButtonElement>('button').disabled).toBe(true);
   });
 
-  it('should not show error message when status is idle', () => {
-    render(<ContactForm status="idle" setStatus={vi.fn()} />);
+  it('should announce a failure', () => {
+    renderForm('error');
 
-    expect(screen.queryByText('contact.error')).toBeNull();
+    expect(screen.getByRole('alert').textContent).toContain('Une erreur est survenue');
+  });
+
+  it('should not show the failure message when status is idle', () => {
+    renderForm();
+
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
