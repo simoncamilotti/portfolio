@@ -1,6 +1,8 @@
 import type { ProjectDto } from '@repo/contracts';
 import { render, screen } from '@testing-library/react';
 
+import { ProjectsSection } from './project-section.js';
+
 vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, initial, whileInView, viewport, transition, ...props }: any) => (
@@ -10,16 +12,13 @@ vi.mock('framer-motion', () => ({
 }));
 
 describe('ProjectsSection', () => {
-  it('should render the projects heading', async () => {
-    const { ProjectsSection } = await import('./project-section.js');
-
+  it('should render the projects heading', () => {
     render(<ProjectsSection projects={[]} />);
 
     expect(screen.getByText('Projets')).toBeDefined();
   });
 
-  it('should render project items', async () => {
-    const { ProjectsSection } = await import('./project-section.js');
+  it('should render project items', () => {
     const projects = [{ title: 'Project A' }, { title: 'Project B' }] as ProjectDto[];
 
     render(<ProjectsSection projects={projects} />);
@@ -28,11 +27,9 @@ describe('ProjectsSection', () => {
     expect(screen.getByText('Project B')).toBeDefined();
   });
 
-  it('should set the correct section id', async () => {
-    const { ProjectsSection } = await import('./project-section.js');
-
+  it('should set the correct section id', () => {
     const { container } = render(<ProjectsSection projects={[]} />);
 
-    expect(container.querySelector('#projects')).toBeDefined();
+    expect(container.querySelector('#projects')).not.toBeNull();
   });
 });
