@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 
 import { ResumeItem } from './resume-item.js';
 
-vi.mock('framer-motion', () => ({
+vi.mock('motion/react', () => ({
   motion: {
     div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
   },
