@@ -85,7 +85,7 @@ catalog:
   lefthook: 2.3.3
   lucide-react: 1.96.0
   motion: 15.0.3
-  msw: 2.15.0
+  msw: 3.0.13
   nestjs-pino: 5.3.2
   nodemailer: 11.4.1
   nx: 24.2.1
