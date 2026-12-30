@@ -29,6 +29,34 @@ test.describe('projects page', () => {
     );
   });
 
+  test('filters and sorts the grid by title', async ({ page }) => {
+    const suffix = uniqueTitle('tri');
+    await createProject({ title: `A ${suffix}` });
+    await createProject({ title: `B ${suffix}` });
+    const titles = page
+      .getByRole('row')
+      .filter({ hasText: suffix })
+      .getByRole('gridcell')
+      .filter({ hasText: suffix });
+
+    // The database is never cleaned: filter first, the other rows may be out of the rendered ones.
+    await page.goto('/projects');
+    const header = page.getByRole('columnheader', { name: 'Titre' });
+    await header.hover();
+    await header.locator('.ag-header-cell-filter-button').click();
+    await page
+      .getByRole('textbox', { name: /filter/i })
+      .first()
+      .fill(suffix);
+    await page.keyboard.press('Escape');
+
+    await header.getByText('Titre').click();
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    await expect(titles).toHaveText([`A ${suffix}`, `B ${suffix}`]);
+    await header.getByText('Titre').click();
+    await expect(titles).toHaveText([`B ${suffix}`, `A ${suffix}`]);
+  });
+
   test('edits a project', async ({ page }) => {
     const project = await createProject({ title: uniqueTitle('Projet') });
     const title = uniqueTitle('Projet modifié');
