@@ -30,7 +30,7 @@ S'écarter d'un choix du starter se consigne dans un ADR.
 
 Numérotées à partir de `001` : `specs/NNN-slug.md`.
 
-_Aucune spec pour l'instant._
+- [001 — Studio : CV et projets](specs/001-studio.md)
 
 ## Runbooks
 
