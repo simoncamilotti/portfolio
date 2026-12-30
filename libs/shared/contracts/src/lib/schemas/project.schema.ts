@@ -13,8 +13,15 @@ export const projectDtoSchema = baseProjectSchema.extend({ id: z.uuid() }).meta(
 
 export const createProjectRequestDtoSchema = baseProjectSchema.meta({ id: 'ProjectCreate' });
 
+/** A missing field stays as it is; `null` clears an optional one. */
 export const updateProjectRequestDtoSchema = baseProjectSchema
   .partial()
+  .extend({
+    description: baseProjectSchema.shape.description.nullable(),
+    url: baseProjectSchema.shape.url.nullable(),
+    repoUrl: baseProjectSchema.shape.repoUrl.nullable(),
+    imageUrl: baseProjectSchema.shape.imageUrl.nullable(),
+  })
   .meta({ id: 'ProjectUpdate' });
 
 export type ProjectDto = z.infer<typeof projectDtoSchema>;

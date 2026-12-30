@@ -57,6 +57,31 @@ describe('projects', () => {
     expect(await response.json()).toMatchObject({ id: project.id, title });
   });
 
+  it('clears the optional fields set to null and keeps the missing ones', async () => {
+    const project = await createProject();
+
+    const response = await request('PATCH', `/api/projects/${project.id}`, {
+      user,
+      body: { repoUrl: null },
+    });
+
+    expect(response.status).toBe(200);
+    const updated = await response.json();
+    expect(updated).not.toHaveProperty('repoUrl');
+    expect(updated).toMatchObject({ description: 'Projet de test', tags: ['e2e'] });
+  });
+
+  it('refuses to clear the title', async () => {
+    const project = await createProject();
+
+    const response = await request('PATCH', `/api/projects/${project.id}`, {
+      user,
+      body: { title: null },
+    });
+
+    expect(response.status).toBe(400);
+  });
+
   it('deletes a project', async () => {
     const project = await createProject();
 
