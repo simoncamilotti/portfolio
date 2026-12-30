@@ -1,0 +1,62 @@
+import { uniqueUser } from '@repo/e2e-support';
+
+import { createProject, uniqueTitle } from './api.js';
+import { expect, test } from './fixtures.js';
+
+test.beforeEach(async ({ signIn }) => {
+  await signIn(uniqueUser());
+});
+
+test.describe('projects page', () => {
+  test('creates a project that shows in the grid', async ({ page }) => {
+    const title = uniqueTitle('Projet');
+
+    await page.goto('/projects');
+    await page.getByRole('button', { name: 'Nouveau projet' }).click();
+    await page.getByRole('dialog').getByLabel('Titre').fill(title);
+    await page.getByRole('dialog').getByLabel('Tags').fill('Nx, NestJS');
+    await page
+      .getByRole('dialog')
+      .getByLabel('Lien du dépôt Git')
+      .fill('https://github.com/example/e2e');
+    await page.getByRole('button', { name: 'Créer' }).click();
+
+    const row = page.getByRole('row').filter({ hasText: title });
+    await expect(row).toContainText('NestJS');
+    await expect(row.getByRole('link', { name: 'Lien du dépôt Git' })).toHaveAttribute(
+      'href',
+      'https://github.com/example/e2e',
+    );
+  });
+
+  test('edits a project', async ({ page }) => {
+    const project = await createProject({ title: uniqueTitle('Projet') });
+    const title = uniqueTitle('Projet modifié');
+
+    await page.goto('/projects');
+    await page
+      .getByRole('row')
+      .filter({ hasText: project.title })
+      .getByRole('button', { name: 'Modifier le projet' })
+      .click();
+    await page.getByRole('dialog').getByLabel('Titre').fill(title);
+    await page.getByRole('button', { name: 'Mettre à jour' }).click();
+
+    await expect(page.getByRole('row').filter({ hasText: title })).toBeVisible();
+    await expect(page.getByRole('row').filter({ hasText: project.title })).toBeHidden();
+  });
+
+  test('deletes a project after confirmation', async ({ page }) => {
+    const project = await createProject({ title: uniqueTitle('Projet') });
+    const row = page.getByRole('row').filter({ hasText: project.title });
+
+    await page.goto('/projects');
+    await row.getByRole('button', { name: 'Supprimer le projet' }).click();
+    await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+
+    await expect(page.getByText('Projet supprimé')).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('columnheader', { name: 'Titre' })).toBeVisible();
+    await expect(row).toBeHidden();
+  });
+});

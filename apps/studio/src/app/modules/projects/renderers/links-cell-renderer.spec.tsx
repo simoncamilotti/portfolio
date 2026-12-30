@@ -17,7 +17,7 @@ describe('LinksCellRenderer', () => {
   it('should render a GitHub link when repoUrl is set', () => {
     render(<LinksCellRenderer {...makeParams({ repoUrl: 'https://github.com/test' })} />);
 
-    const link = screen.getByRole('link');
+    const link = screen.getByRole('link', { name: 'Lien du dépôt Git' });
     expect(link.getAttribute('href')).toBe('https://github.com/test');
     expect(link.getAttribute('target')).toBe('_blank');
   });
@@ -25,7 +25,7 @@ describe('LinksCellRenderer', () => {
   it('should render an external link when url is set', () => {
     render(<LinksCellRenderer {...makeParams({ url: 'https://example.com' })} />);
 
-    const link = screen.getByRole('link');
+    const link = screen.getByRole('link', { name: 'Lien du projet déployé' });
     expect(link.getAttribute('href')).toBe('https://example.com');
   });
 

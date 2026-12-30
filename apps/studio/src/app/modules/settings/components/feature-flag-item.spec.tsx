@@ -22,7 +22,9 @@ describe('FeatureFlagItem', () => {
       <FeatureFlagItem flag={{ key: 'projects', enabled: true }} handleToggle={handleToggle} />,
     );
 
-    expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('switch', { name: 'projects' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
   });
 
   it('should render a switch with aria-checked false when disabled', () => {

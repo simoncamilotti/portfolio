@@ -19,17 +19,15 @@ vi.mock('@tanstack/react-router', () => ({
     children,
     to,
     params,
-    className,
+    ...props
   }: {
     children?: ReactNode;
     to?: string;
     params?: Record<string, string>;
     className?: string;
+    'aria-label'?: string;
   }) => (
-    <a
-      href={(to ?? '').replace(/\$(\w+)/g, (_, name: string) => params?.[name] ?? '')}
-      className={className}
-    >
+    <a href={(to ?? '').replace(/\$(\w+)/g, (_, name: string) => params?.[name] ?? '')} {...props}>
       {children}
     </a>
   ),

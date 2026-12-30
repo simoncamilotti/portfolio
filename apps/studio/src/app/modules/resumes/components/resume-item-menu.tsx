@@ -53,7 +53,10 @@ export const ResumeItemMenu: FunctionComponent<ResumeItemMenuProps> = ({ resume 
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-accent transition-all">
+      <DropdownMenuTrigger
+        aria-label={t('resume.menu.label', { title: resume.title })}
+        className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 hover:bg-accent transition-all"
+      >
         <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">

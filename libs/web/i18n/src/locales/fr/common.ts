@@ -3,6 +3,9 @@ export const common = {
     copyright: '© {{year}} Portfolio. Tous droits réservés.',
     madeWith: 'Conçu avec <heart>♥</heart> et beaucoup de café',
   },
+  nav: {
+    logo: 'Portfolio',
+  },
   dialog: {
     close: 'Fermer',
   },
