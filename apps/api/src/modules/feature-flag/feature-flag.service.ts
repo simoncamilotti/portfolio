@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../common/database/prisma.service.js';
 import type {
   CreateFeatureFlagRequestDto,
@@ -6,7 +6,11 @@ import type {
   UpdateFeatureFlagRequestDto,
 } from '@repo/contracts';
 
+import { Prisma } from '../../generated/prisma/client.js';
 import { FeatureFlagMapper } from './feature-flag.mapper.js';
+
+/** https://www.prisma.io/docs/orm/reference/error-reference#p2002 */
+const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
 
 @Injectable()
 export class FeatureFlagService {
@@ -21,11 +25,19 @@ export class FeatureFlagService {
   }
 
   async create(dto: CreateFeatureFlagRequestDto): Promise<FeatureFlagDto> {
-    const featureFlag = await this._prismaService.featureFlag.create({
-      data: dto,
-    });
+    try {
+      const featureFlag = await this._prismaService.featureFlag.create({ data: dto });
 
-    return this._featureFlagMapper.toFeatureFlagDto(featureFlag);
+      return this._featureFlagMapper.toFeatureFlagDto(featureFlag);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === UNIQUE_CONSTRAINT_VIOLATION
+      ) {
+        throw new ConflictException(`Feature flag '${dto.key}' already exists`);
+      }
+      throw error;
+    }
   }
 
   async update(key: string, dto: UpdateFeatureFlagRequestDto): Promise<FeatureFlagDto> {
