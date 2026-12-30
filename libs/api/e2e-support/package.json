@@ -19,6 +19,7 @@
     ]
   },
   "dependencies": {
+    "@repo/contracts": "workspace:*",
     "jose": "catalog:",
     "zod": "catalog:"
   }

@@ -41,6 +41,7 @@ const resume = {
   description: undefined,
   isPublic: false,
   shareEnabled: false,
+  hasUnpublishedChanges: false,
   views: 0,
   downloads: 0,
   updatedAt: '2026-01-01',

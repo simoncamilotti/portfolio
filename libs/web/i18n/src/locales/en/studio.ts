@@ -32,6 +32,8 @@ export const studio: StudioTranslations = {
       deleted: 'Resume deleted',
       linkCopied: 'Link copied to clipboard',
       linkRevoked: 'Share link revoked',
+      incomplete: 'Incomplete resume: fill it in both languages before publishing it.',
+      error: 'Something went wrong. Please try again.',
       created: 'Resume created successfully',
     },
     dialog: {

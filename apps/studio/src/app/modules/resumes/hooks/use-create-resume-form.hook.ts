@@ -47,7 +47,7 @@ export const useCreateResumeForm = ({
       });
       return;
     }
-    await createResumeMutation.mutateAsync({ ...data, isPublic: false });
+    await createResumeMutation.mutateAsync(data);
     toast.success(t('resume.toast.created'));
     reset({ ...defaultValues });
     clearErrors();

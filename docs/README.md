@@ -25,6 +25,7 @@ S'écarter d'un choix du starter se consigne dans un ADR.
 - [0002 — Deux applications web : `client` et `studio`](adr/0002-two-web-applications.md)
 - [0003 — Formulaire de contact : SMTP et reCAPTCHA](adr/0003-contact-form.md)
 - [0004 — Écarts d'outillage avec le starter](adr/0004-tooling-deviations.md)
+- [0005 — Contenu du CV : structuré, bilingue, avec une version en ligne](adr/0005-structured-resume-content.md)
 
 ## Specs
 

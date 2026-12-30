@@ -49,6 +49,7 @@ const mockResumes = [
     title: 'CV number 1',
     isPublic: true,
     shareEnabled: true,
+    hasUnpublishedChanges: false,
     views: 12,
     downloads: 6,
     updatedAt: '2026-01-01',

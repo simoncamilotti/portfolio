@@ -17,6 +17,7 @@ const baseResume = {
   title: 'Mon CV',
   isPublic: false,
   shareEnabled: false,
+  hasUnpublishedChanges: false,
   updatedAt: '2026-01-15T10:00:00.000Z',
   views: 42,
   downloads: 7,

@@ -22,14 +22,20 @@ model User {
 }
 
 model Resume {
-  id           String  @id @default(uuid())
-  title        String
-  description  String?
-  content      Json    @default("{}")
-  isPublic     Boolean @default(false)
-  shareEnabled Boolean @default(false)
-  views        Int     @default(0)
-  downloads    Int     @default(0)
+  id               String    @id @default(uuid())
+  title            String
+  description      String?
+  /// Draft edited in the studio (`ResumeContent` of @repo/contracts).
+  content          Json      @default("{}")
+  /// Copy of the draft made when it was put online: the only content visitors see.
+  publishedContent Json?
+  publishedAt      DateTime?
+  /// Goes up at each change of the draft: detects a concurrent one.
+  revision         Int       @default(0)
+  isPublic         Boolean   @default(false)
+  shareEnabled     Boolean   @default(false)
+  views            Int       @default(0)
+  downloads        Int       @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
