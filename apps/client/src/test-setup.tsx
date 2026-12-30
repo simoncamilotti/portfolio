@@ -50,7 +50,7 @@ window.__APP_CONFIG__ = {
 configureApiClient({ baseUrl: loadConfig().apiUrl });
 
 beforeAll(async () => {
-  server.listen({ onUnhandledRequest: 'error' });
+  server.listen({ onUnhandledFrame: 'error' });
   // French in tests: jsdom's navigator.language is `en`.
   await i18n.changeLanguage('fr');
 });
