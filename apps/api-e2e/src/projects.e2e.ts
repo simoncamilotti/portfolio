@@ -57,6 +57,20 @@ describe('projects', () => {
     expect(await response.json()).toMatchObject({ id: project.id, title });
   });
 
+  it('lists the most recent project first, even after an update', async () => {
+    const older = await createProject();
+    const newer = await createProject();
+    await request('PATCH', `/api/projects/${older.id}`, {
+      user,
+      body: { title: uniqueTitle('Projet modifié') },
+    });
+
+    const projects = (await (await request('GET', '/api/projects')).json()) as Project[];
+
+    const created = projects.map(({ id }) => id).filter((id) => [older.id, newer.id].includes(id));
+    expect(created).toEqual([newer.id, older.id]);
+  });
+
   it('clears the optional fields set to null and keeps the missing ones', async () => {
     const project = await createProject();
 

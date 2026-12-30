@@ -18,7 +18,7 @@ export class ResumeService {
   ) {}
 
   async findAll(): Promise<ResumeDto[]> {
-    const resumes = await this._prismaService.resume.findMany();
+    const resumes = await this._prismaService.resume.findMany({ orderBy: { createdAt: 'desc' } });
 
     return this._resumeMapper.toResumeDtoList(resumes);
   }

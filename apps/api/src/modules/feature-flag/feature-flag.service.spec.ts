@@ -51,7 +51,9 @@ describe('FeatureFlagService', () => {
       const result = await service.findAll();
 
       expect(result).toEqual(mappedFlags);
-      expect(mockPrismaService.featureFlag.findMany).toHaveBeenCalled();
+      expect(mockPrismaService.featureFlag.findMany).toHaveBeenCalledWith({
+        orderBy: { key: 'asc' },
+      });
       expect(mockFeatureFlagMapper.toFeatureFlagDtoList).toHaveBeenCalledWith(dbFlags);
     });
 

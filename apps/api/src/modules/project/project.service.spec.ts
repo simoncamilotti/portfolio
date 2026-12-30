@@ -74,7 +74,10 @@ describe('ProjectService', () => {
       const result = await service.findAll();
 
       expect(result).toEqual(mappedDtos);
-      expect(mockPrismaService.project.findMany).toHaveBeenCalledWith({ include: { tags: true } });
+      expect(mockPrismaService.project.findMany).toHaveBeenCalledWith({
+        orderBy: { createdAt: 'desc' },
+        include: { tags: true },
+      });
       expect(mockProjectMapper.toProjectDtoList).toHaveBeenCalledWith(dbProjects);
     });
 

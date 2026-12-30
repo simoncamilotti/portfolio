@@ -70,6 +70,19 @@ describe('resumes', () => {
     );
   });
 
+  it('lists the most recent resume first, even after an update', async () => {
+    const newer = await createResume();
+    await request('PATCH', `/api/resumes/${resume.id}`, {
+      user,
+      body: { title: uniqueTitle('CV modifié') },
+    });
+
+    const resumes = (await (await request('GET', '/api/resumes', { user })).json()) as Resume[];
+
+    const created = resumes.map(({ id }) => id).filter((id) => [resume.id, newer.id].includes(id));
+    expect(created).toEqual([newer.id, resume.id]);
+  });
+
   it('reads a resume, and answers 404 for an unknown one', async () => {
     const found = await request('GET', `/api/resumes/${resume.id}`, { user });
     const missing = await request('GET', `/api/resumes/${randomUUID()}`, { user });
