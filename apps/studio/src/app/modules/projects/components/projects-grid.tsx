@@ -1,9 +1,11 @@
 import type { ProjectDto } from '@repo/contracts';
 import {
-  AllCommunityModule,
+  ClientSideRowModelModule,
   type ColDef,
+  ColumnAutoSizeModule,
   type ICellRendererParams,
   ModuleRegistry,
+  TextFilterModule,
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
@@ -15,7 +17,8 @@ import { agTheme } from '../../ui/constants/ag-grid-theme.js';
 import { LinksCellRenderer } from '../renderers/links-cell-renderer.js';
 import { TagsCellRenderer } from '../renderers/tag-cell-renderer.js';
 
-ModuleRegistry.registerModules([AllCommunityModule]);
+// Only what this grid uses: AllCommunityModule more than doubles the size of the page.
+ModuleRegistry.registerModules([ClientSideRowModelModule, ColumnAutoSizeModule, TextFilterModule]);
 
 type ProjectsGridProps = {
   projects: ProjectDto[];
