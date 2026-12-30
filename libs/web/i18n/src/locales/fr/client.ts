@@ -26,6 +26,13 @@ export const client = {
       subject: 'Sujet',
       message: 'Votre message',
       submit: 'Envoyer',
+      errors: {
+        name: 'Le nom est requis',
+        email: 'Adresse email invalide',
+        subject: 'Le sujet est requis',
+        message: 'Le message doit contenir au moins 10 caractères',
+        tooLong: 'Ce texte est trop long',
+      },
     },
     error: 'Une erreur est survenue. Veuillez réessayer plus tard.',
   },

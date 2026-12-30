@@ -38,6 +38,7 @@ export const useContactForm = ({ recaptchaSiteKey, setStatus }: UseContactFormPr
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
     mode: 'onTouched',
+    defaultValues: { name: '', email: '', subject: '', message: '' },
   });
 
   const sendContactMutation = useContactSendMessage();

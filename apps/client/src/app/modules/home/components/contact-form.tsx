@@ -1,10 +1,10 @@
 import { Loader2, Send } from 'lucide-react';
 import type { Dispatch, FunctionComponent, SetStateAction } from 'react';
-import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { getConfig } from '../../../../config/config.js';
 import { type FormStatus, useContactForm } from '../hooks/use-contact-form.hook.js';
+import { ContactField } from './contact-field.js';
 
 type ContactFormProps = {
   status: FormStatus;
@@ -23,91 +23,17 @@ export const ContactForm: FunctionComponent<ContactFormProps> = ({ status, setSt
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <Controller
-            name={'name'}
-            control={control}
-            render={({ field, fieldState }) => (
-              <>
-                <input
-                  type="text"
-                  {...field}
-                  required
-                  placeholder={t('contact.form.name')}
-                  className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
-                />
-                {fieldState.error && (
-                  <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>
-                )}
-              </>
-            )}
-          />
-        </div>
-        <div>
-          <Controller
-            name={'email'}
-            control={control}
-            render={({ field, fieldState }) => (
-              <>
-                <input
-                  type="email"
-                  {...field}
-                  required
-                  placeholder={t('contact.form.email')}
-                  className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
-                />
-                {fieldState.error && (
-                  <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>
-                )}
-              </>
-            )}
-          />
-        </div>
+        <ContactField name="name" control={control} />
+        <ContactField name="email" type="email" control={control} />
       </div>
-      <div>
-        <div>
-          <Controller
-            name={'subject'}
-            control={control}
-            render={({ field, fieldState }) => (
-              <>
-                <input
-                  type="text"
-                  {...field}
-                  required
-                  placeholder={t('contact.form.subject')}
-                  className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
-                />
-                {fieldState.error && (
-                  <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>
-                )}
-              </>
-            )}
-          />
-        </div>
-      </div>
-      <div>
-        <Controller
-          name={'message'}
-          control={control}
-          render={({ field, fieldState }) => (
-            <>
-              <textarea
-                placeholder={t('contact.form.message')}
-                rows={5}
-                {...field}
-                required
-                className="w-full px-3 py-2 rounded-lg border border-input bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground resize-none"
-              />
-              {fieldState.error && (
-                <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>
-              )}
-            </>
-          )}
-        />
-      </div>
+      <ContactField name="subject" control={control} />
+      <ContactField name="message" type="textarea" control={control} />
 
-      {status === 'error' && <p className="text-sm text-destructive">{t('contact.error')}</p>}
+      {status === 'error' && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('contact.error')}
+        </p>
+      )}
 
       <button
         type="submit"

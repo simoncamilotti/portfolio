@@ -26,11 +26,11 @@ export const ContactSection: FunctionComponent = () => {
           <p className="text-muted-foreground text-sm mb-10">{t('contact.description')}</p>
 
           <div className="max-w-2xl">
-            {status === 'success' ? (
-              <ContactSuccess setStatus={setStatus} />
-            ) : (
-              <ContactForm status={status} setStatus={setStatus} />
-            )}
+            {/* Always there: a live region added along with its content is not announced. */}
+            <div role="status">
+              {status === 'success' && <ContactSuccess setStatus={setStatus} />}
+            </div>
+            {status !== 'success' && <ContactForm status={status} setStatus={setStatus} />}
           </div>
         </motion.div>
       </div>

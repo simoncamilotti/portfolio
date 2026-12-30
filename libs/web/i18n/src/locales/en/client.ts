@@ -28,6 +28,13 @@ export const client: ClientTranslations = {
       subject: 'Subject',
       message: 'Your message',
       submit: 'Send',
+      errors: {
+        name: 'Your name is required',
+        email: 'Invalid email address',
+        subject: 'The subject is required',
+        message: 'The message must be at least 10 characters long',
+        tooLong: 'This text is too long',
+      },
     },
     error: 'An error occurred. Please try again later.',
   },
