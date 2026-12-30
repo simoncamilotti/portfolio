@@ -33,7 +33,7 @@ export const PageBreadcrumb: FunctionComponent<{ breadcrumbItems: BreadcrumbItem
   breadcrumbItems,
 }) => {
   return (
-    <div className={'h-10 flex items-center border-b border-border/50 bg-card/50 no-print'}>
+    <div className={'mt-14 h-10 flex items-center border-b border-border/50 bg-card/50 no-print'}>
       <ol className="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5">
         {breadcrumbItems.map((breadcrumbItem, index) => (
           <BreadcrumbItem key={index} breadcrumbItem={breadcrumbItem} />

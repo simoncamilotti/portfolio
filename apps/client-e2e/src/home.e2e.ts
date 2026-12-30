@@ -43,6 +43,20 @@ test.describe('home page', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-moved');
   });
 
+  test('keeps a margin around the content on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    for (const element of [
+      page.getByRole('link', { name: 'Portfolio' }),
+      page.getByRole('heading', { level: 1 }),
+      page.getByText('Tous droits réservés'),
+    ]) {
+      expect((await element.boundingBox())?.x).toBeGreaterThanOrEqual(16);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+
   test('shows the projects when the feature flag is enabled', async ({ page }) => {
     const title = uniqueTitle('Projet');
     await createProject(title);

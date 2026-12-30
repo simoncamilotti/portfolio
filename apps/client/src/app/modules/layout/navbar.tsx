@@ -13,7 +13,7 @@ export const Navbar: FunctionComponent = () => {
 
   return (
     <nav className="fixed top-0 w-full z-50 border-b border-border/50 glass-nav no-print">
-      <div className="max-w-7xl mx-auto h-14 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         <Link to={RoutePaths.HOME} aria-label={t('common:nav.logo')}>
           <span className="text-sm font-semibold tracking-tight text-foreground">
             <Braces />

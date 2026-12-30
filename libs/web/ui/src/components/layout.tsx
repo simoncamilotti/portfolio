@@ -11,7 +11,7 @@ export const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = ({ navB
   return (
     <div className="dark min-h-screen bg-background">
       {navBar}
-      <main className="max-w-7xl mx-auto min-h-[calc(100vh-100.5px)]">{children}</main>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[calc(100vh-100.5px)]">{children}</main>
       <Footer />
       <Toaster />
     </div>
