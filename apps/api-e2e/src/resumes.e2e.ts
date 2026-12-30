@@ -117,6 +117,20 @@ describe('resumes', () => {
     expect(await response.json()).toMatchObject({ id: resume.id, isPublic: true });
   });
 
+  it('keeps a single public resume, however it is published', async () => {
+    const created = await createResume({ isPublic: true });
+    const updated = await request('PATCH', `/api/resumes/${resume.id}`, {
+      user,
+      body: { isPublic: true },
+    });
+
+    const resumes = (await (await request('GET', '/api/resumes', { user })).json()) as Resume[];
+
+    expect(created.isPublic).toBe(true);
+    expect(updated.status).toBe(200);
+    expect(resumes.filter(({ isPublic }) => isPublic).map(({ id }) => id)).toEqual([resume.id]);
+  });
+
   it('deletes a resume, then answers 404', async () => {
     const deleted = await request('DELETE', `/api/resumes/${resume.id}`, { user });
     const again = await request('DELETE', `/api/resumes/${resume.id}`, { user });
