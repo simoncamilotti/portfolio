@@ -14,6 +14,35 @@ test.describe('home page', () => {
     await expect(page.getByRole('link', { name: 'Dashboard' })).toBeHidden();
   });
 
+  test('names its links and has a single main landmark around the page', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', '/');
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('does not move the content when the system asks for reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      new MutationObserver((mutations) => {
+        for (const { target } of mutations) {
+          if ((target as HTMLElement).style?.transform.includes('translateY')) {
+            document.documentElement.dataset['moved'] = 'true';
+          }
+        }
+      }).observe(document, { subtree: true, attributeFilter: ['style'] });
+    });
+
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('section > div').nth(1).locator('> div')).toHaveCSS('opacity', '1');
+    await expect(page.locator('html')).not.toHaveAttribute('data-moved');
+  });
+
   test('shows the projects when the feature flag is enabled', async ({ page }) => {
     const title = uniqueTitle('Projet');
     await createProject(title);

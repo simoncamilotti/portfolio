@@ -19,7 +19,7 @@ export const HeroSection: FunctionComponent = () => {
           transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border bg-surface/50 text-xs text-muted-foreground mb-8 hover:border-primary/30 transition-colors cursor-default">
-            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse motion-reduce:animate-none" />
             {t('hero.available')}
             <ChevronRight className="w-3 h-3" />
           </div>
@@ -42,19 +42,21 @@ export const HeroSection: FunctionComponent = () => {
             <div className="flex items-center gap-1">
               <a
                 href="https://github.com/simoncamilotti"
+                aria-label="GitHub"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover rounded-lg transition-colors"
               >
-                <Github className="w-5 h-5" />
+                <Github className="w-5 h-5" aria-hidden />
               </a>
               <a
                 href="https://linkedin.com/in/simon-camilotti-a6952937"
+                aria-label="LinkedIn"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover rounded-lg transition-colors"
               >
-                <Linkedin className="w-5 h-5" />
+                <Linkedin className="w-5 h-5" aria-hidden />
               </a>
             </div>
           </div>

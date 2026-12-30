@@ -9,12 +9,12 @@ import { useFeatureFlags } from '../feature-flags/hooks/use-feature-flags.hook.j
 
 export const Navbar: FunctionComponent = () => {
   const { isEnabled } = useFeatureFlags();
-  const { t } = useTranslation('client');
+  const { t } = useTranslation(['client', 'common']);
 
   return (
     <nav className="fixed top-0 w-full z-50 border-b border-border/50 glass-nav no-print">
       <div className="max-w-7xl mx-auto h-14 flex items-center justify-between">
-        <Link to={RoutePaths.HOME}>
+        <Link to={RoutePaths.HOME} aria-label={t('common:nav.logo')}>
           <span className="text-sm font-semibold tracking-tight text-foreground">
             <Braces />
           </span>

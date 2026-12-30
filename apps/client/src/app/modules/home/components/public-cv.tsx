@@ -154,7 +154,7 @@ export const PublicCV: FunctionComponent = () => {
         </aside>
 
         {/* Main content */}
-        <main className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0">
           {/* Description */}
           <div className="p-8 border-b border-border">
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">{t('cv.bio')}</p>
@@ -249,7 +249,7 @@ export const PublicCV: FunctionComponent = () => {
               ))}
             </motion.div>
           </div>
-        </main>
+        </div>
       </div>
     </div>
   );
