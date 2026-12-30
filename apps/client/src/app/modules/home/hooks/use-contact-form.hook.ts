@@ -3,9 +3,11 @@ import { useContactSendMessage } from '@repo/api-client';
 import { contactRequestDtoSchema } from '@repo/contracts';
 import type { BaseSyntheticEvent } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { getRecaptchaToken, loadRecaptcha } from '../recaptcha.js';
 
 const contactFormSchema = contactRequestDtoSchema.omit({ captchaToken: true });
 export type ContactFormValues = z.infer<typeof contactFormSchema>;
@@ -17,17 +19,11 @@ export type UseContactFormProps = {
 };
 
 export const useContactForm = ({ recaptchaSiteKey, setStatus }: UseContactFormProps) => {
-  const recaptchaLoaded = useRef(false);
-
   useEffect(() => {
-    if (!recaptchaSiteKey || recaptchaLoaded.current) {
-      return;
+    if (recaptchaSiteKey) {
+      // A failure here is not shown: sending the form tries again.
+      loadRecaptcha(recaptchaSiteKey).catch(() => undefined);
     }
-    const script = document.createElement('script');
-    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`;
-    script.async = true;
-    document.head.appendChild(script);
-    recaptchaLoaded.current = true;
   }, [recaptchaSiteKey]);
 
   const {
@@ -47,11 +43,9 @@ export const useContactForm = ({ recaptchaSiteKey, setStatus }: UseContactFormPr
     setStatus('loading');
 
     try {
-      let captchaToken = '';
-
-      if (recaptchaSiteKey && window.grecaptcha) {
-        captchaToken = await window.grecaptcha.execute(recaptchaSiteKey, { action: 'contact' });
-      }
+      const captchaToken = recaptchaSiteKey
+        ? await getRecaptchaToken(recaptchaSiteKey, 'contact')
+        : '';
 
       await sendContactMutation.mutateAsync({ data: { ...data, captchaToken } });
 
