@@ -947,6 +947,9 @@ importers:
 
   libs/api/e2e-support:
     dependencies:
+      '@repo/contracts':
+        specifier: workspace:*
+        version: link:../../shared/contracts
       jose:
         specifier: 'catalog:'
         version: 6.3.1

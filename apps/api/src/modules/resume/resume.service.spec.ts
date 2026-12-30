@@ -1,6 +1,9 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { emptyResumeContent, type ResumeContent } from '@repo/contracts';
 import { PrismaService } from '../../common/database/prisma.service.js';
+import { ValidationException } from '../../common/filters/validation.exception.js';
+import { Prisma } from '../../generated/prisma/client.js';
 
 import { ResumeMapper } from './resume.mapper.js';
 import { ResumeService } from './resume.service.js';
@@ -22,17 +25,46 @@ const mockResumeMapper = {
   toResumeDto: vi.fn(),
   toResumeDtoList: vi.fn(),
   toResumeDetailDto: vi.fn(),
+  toPublicResumeDto: vi.fn(),
+};
+
+const text = { fr: 'Texte', en: 'Text' };
+const completeContent: ResumeContent = {
+  ...emptyResumeContent(),
+  identity: {
+    name: 'Ada',
+    jobTitle: text,
+    location: text,
+    bio: text,
+    email: '',
+    phone: '',
+    links: [],
+  },
+  experiences: [
+    {
+      role: text,
+      company: 'Engines',
+      location: '',
+      start: '2020',
+      end: '',
+      current: false,
+      summary: { fr: '', en: '' },
+      tasks: [],
+      stack: [],
+    },
+  ],
 };
 
 const mockResume = {
   id: 'uuid-1',
   title: 'Mon CV',
   description: 'Description',
-  content: 'Contenu',
+  content: completeContent,
   isPublic: false,
   shareEnabled: false,
   views: 0,
   downloads: 0,
+  revision: 1,
   createdAt: new Date(),
   updatedAt: new Date(),
 };
@@ -41,12 +73,14 @@ const mockResumeDetailDto = {
   id: 'uuid-1',
   title: 'Mon CV',
   description: 'Description',
-  content: 'Contenu',
+  content: completeContent,
   isPublic: false,
   shareEnabled: false,
   updatedAt: '2026-01-01T00:00:00.000Z',
   views: 0,
   downloads: 0,
+  hasUnpublishedChanges: false,
+  revision: 1,
 };
 
 describe('ResumeService', () => {
@@ -102,21 +136,16 @@ describe('ResumeService', () => {
   });
 
   describe('findPublic', () => {
-    it('should return the first public resume as detail DTO', async () => {
-      const publicResume = { ...mockResume, isPublic: true };
-      mockPrismaService.resume.findFirst.mockResolvedValue(publicResume);
-      mockResumeMapper.toResumeDetailDto.mockReturnValue({
-        ...mockResumeDetailDto,
-        isPublic: true,
-      });
+    it('gives the online version of the public resume', async () => {
+      const publicDto = { publishedAt: '2026-01-01T00:00:00.000Z', content: completeContent };
+      mockPrismaService.resume.findFirst.mockResolvedValue(mockResume);
+      mockResumeMapper.toPublicResumeDto.mockReturnValue(publicDto);
 
-      const result = await service.findPublic();
-
-      expect(result).toEqual({ ...mockResumeDetailDto, isPublic: true });
+      expect(await service.findPublic()).toBe(publicDto);
       expect(mockPrismaService.resume.findFirst).toHaveBeenCalledWith({
-        where: { isPublic: true },
+        where: { isPublic: true, publishedContent: { not: Prisma.AnyNull } },
       });
-      expect(mockResumeMapper.toResumeDetailDto).toHaveBeenCalledWith(publicResume);
+      expect(mockResumeMapper.toPublicResumeDto).toHaveBeenCalledWith(mockResume);
     });
 
     it('should throw NotFoundException if no public resume exists', async () => {
@@ -149,7 +178,7 @@ describe('ResumeService', () => {
 
   describe('create', () => {
     it('should create and return a resume detail DTO', async () => {
-      const dto = { title: 'Mon CV', content: 'Contenu', isPublic: false };
+      const dto = { title: 'Mon CV', content: completeContent };
       mockPrismaService.resume.create.mockResolvedValue(mockResume);
       mockResumeMapper.toResumeDetailDto.mockReturnValue(mockResumeDetailDto);
 
@@ -157,28 +186,32 @@ describe('ResumeService', () => {
 
       expect(result).toEqual(mockResumeDetailDto);
       expect(mockPrismaService.resume.create).toHaveBeenCalledWith({ data: dto });
-      expect(mockResumeMapper.toResumeDetailDto).toHaveBeenCalledWith(mockResume);
     });
   });
 
   describe('update', () => {
-    it('should update and return the resume detail DTO', async () => {
-      const dto = { title: 'CV Mis à jour', content: 'Nouveau contenu', isPublic: false };
-      const updatedResume = { ...mockResume, ...dto };
-      const updatedDto = { ...mockResumeDetailDto, ...dto };
+    beforeEach(() => {
       mockPrismaService.resume.findUnique.mockResolvedValue(mockResume);
-      mockPrismaService.resume.update.mockResolvedValue(updatedResume);
-      mockResumeMapper.toResumeDetailDto
-        .mockReturnValueOnce(mockResumeDetailDto)
-        .mockReturnValueOnce(updatedDto);
+      mockPrismaService.resume.updateMany.mockResolvedValue({ count: 1 });
+      mockResumeMapper.toResumeDetailDto.mockReturnValue(mockResumeDetailDto);
+    });
 
-      const result = await service.update('uuid-1', dto);
+    it('updates the draft only, and raises the revision', async () => {
+      const dto = { title: 'CV mis à jour', content: emptyResumeContent() };
 
-      expect(result).toEqual(updatedDto);
-      expect(mockPrismaService.resume.update).toHaveBeenCalledWith({
-        where: { id: 'uuid-1' },
-        data: dto,
+      expect(await service.update('uuid-1', { ...dto, revision: 1 })).toEqual(mockResumeDetailDto);
+      expect(mockPrismaService.resume.updateMany).toHaveBeenCalledWith({
+        where: { id: 'uuid-1', revision: 1 },
+        data: { ...dto, revision: { increment: 1 } },
       });
+    });
+
+    it('refuses to overwrite a change made elsewhere', async () => {
+      mockPrismaService.resume.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.update('uuid-1', { title: 'Test', revision: 0 })).rejects.toThrow(
+        ConflictException,
+      );
     });
 
     it('should throw NotFoundException if resume not found', async () => {
@@ -190,35 +223,48 @@ describe('ResumeService', () => {
     });
   });
 
-  describe('public resume', () => {
-    const unpublishAll = { where: { isPublic: true }, data: { isPublic: false } };
-
+  describe('setPublic', () => {
     beforeEach(() => {
       mockPrismaService.resume.findUnique.mockResolvedValue(mockResume);
+      mockPrismaService.resume.update.mockResolvedValue(mockResume);
       mockResumeMapper.toResumeDetailDto.mockReturnValue(mockResumeDetailDto);
     });
 
-    it.each([
-      ['create', () => service.create({ title: 'Mon CV', isPublic: true }), 'create'],
-      ['update', () => service.update('uuid-1', { isPublic: true }), 'update'],
-      ['setPublic', () => service.setPublic('uuid-1', { isPublic: true }), 'update'],
-    ] as const)(
-      '%s unpublishes the others first, in one transaction',
-      async (_name, act, write) => {
-        await act();
+    it('puts the draft online and unpublishes the others first, in one transaction', async () => {
+      await service.setPublic('uuid-1', { isPublic: true });
 
-        const { updateMany, [write]: writeMock } = mockPrismaService.resume;
-        expect(mockPrismaService.$transaction).toHaveBeenCalledTimes(1);
-        expect(updateMany).toHaveBeenCalledWith(unpublishAll);
-        expect(updateMany.mock.invocationCallOrder[0]).toBeLessThan(
-          writeMock.mock.invocationCallOrder[0] ?? 0,
-        );
-      },
-    );
+      const { updateMany, update } = mockPrismaService.resume;
+      expect(mockPrismaService.$transaction).toHaveBeenCalledTimes(1);
+      expect(updateMany).toHaveBeenCalledWith({
+        where: { isPublic: true, id: { not: 'uuid-1' } },
+        data: { isPublic: false },
+      });
+      expect(update).toHaveBeenCalledWith({
+        where: { id: 'uuid-1' },
+        data: { isPublic: true, publishedContent: completeContent, publishedAt: expect.any(Date) },
+      });
+      expect(updateMany.mock.invocationCallOrder[0]).toBeLessThan(
+        update.mock.invocationCallOrder[0] ?? 0,
+      );
+    });
 
-    it('leaves the public resume alone when unpublishing or editing another one', async () => {
+    it('refuses an incomplete resume, naming the fields', async () => {
+      mockPrismaService.resume.findUnique.mockResolvedValue({
+        ...mockResume,
+        content: { ...completeContent, experiences: [] },
+      });
+
+      const error = await service.setPublic('uuid-1', { isPublic: true }).catch((e) => e);
+
+      expect(error).toBeInstanceOf(ValidationException);
+      expect(error.errors).toEqual([{ path: 'content.experiences', message: 'required' }]);
+      expect(mockPrismaService.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('unpublishes even an incomplete resume, and leaves the others alone', async () => {
+      mockPrismaService.resume.findUnique.mockResolvedValue({ ...mockResume, content: {} });
+
       await service.setPublic('uuid-1', { isPublic: false });
-      await service.update('uuid-1', { title: 'Nouveau titre' });
 
       expect(mockPrismaService.resume.updateMany).not.toHaveBeenCalled();
       expect(mockPrismaService.resume.update).toHaveBeenCalledWith({

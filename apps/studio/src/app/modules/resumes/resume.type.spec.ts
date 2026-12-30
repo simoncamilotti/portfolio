@@ -16,8 +16,8 @@ describe('createResumeFormSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('should reject a form with empty title', () => {
-    const result = createResumeFormSchema.safeParse({ title: '' });
+  it('should reject a title the API refuses', () => {
+    const result = createResumeFormSchema.safeParse({ title: 'CV' });
 
     expect(result.success).toBe(false);
   });
@@ -29,7 +29,7 @@ describe('createResumeFormSchema', () => {
   });
 
   it('should accept an empty description', () => {
-    const result = createResumeFormSchema.safeParse({ title: 'CV', description: '' });
+    const result = createResumeFormSchema.safeParse({ title: 'Mon CV', description: '' });
 
     expect(result.success).toBe(true);
   });

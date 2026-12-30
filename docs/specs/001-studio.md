@@ -36,12 +36,12 @@ présenter les projets avec leur image.
 
 ### Contenu et API
 
-- [ ] Un brouillon incomplet s'enregistre ; un contenu mal formé est refusé.
-- [ ] Publier un CV incomplet est refusé, avec la liste des champs et de leur langue.
-- [ ] Modifier le brouillon d'un CV publié ne change pas la version en ligne.
-- [ ] Un CV ancien, au contenu vide ou en texte libre, se charge toujours.
-- [ ] Enregistrer par-dessus une modification faite ailleurs est refusé, au lieu de l'écraser.
-- [ ] L'e-mail et le téléphone ne figurent pas dans la réponse publique : ils ne sont que dans le PDF.
+- [x] Un brouillon incomplet s'enregistre ; un contenu mal formé est refusé.
+- [x] Publier un CV incomplet est refusé, avec la liste des champs et de leur langue.
+- [x] Modifier le brouillon d'un CV publié ne change pas la version en ligne.
+- [x] Un CV ancien, au contenu vide ou en texte libre, se charge toujours.
+- [x] Enregistrer par-dessus une modification faite ailleurs est refusé, au lieu de l'écraser.
+- [x] L'e-mail et le téléphone ne figurent pas dans la réponse publique : ils ne sont que dans le PDF.
 
 ### Éditeur
 
@@ -93,3 +93,12 @@ présenter les projets avec leur image.
 ## Notes techniques
 
 Complétées par les PR de chaque livraison.
+
+- Contenu du CV : `libs/shared/contracts/src/lib/schemas/resume-content.schema.ts`
+  ([ADR 0005](../adr/0005-structured-resume-content.md)).
+
+| Route                           | Accès  | Rôle                                                                   |
+| ------------------------------- | ------ | ---------------------------------------------------------------------- |
+| `GET /api/resumes/public`       | public | Version en ligne du CV publié, `404` s'il n'y en a pas                 |
+| `PATCH /api/resumes/:id`        | studio | Enregistre le brouillon ; `409` si `revision` n'est plus la bonne      |
+| `PATCH /api/resumes/:id/public` | studio | Publie le brouillon ou retire le CV du site ; `400` s'il est incomplet |

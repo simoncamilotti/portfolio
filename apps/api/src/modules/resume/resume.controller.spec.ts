@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { emptyResumeContent } from '@repo/contracts';
 
 import { ResumeService } from './resume.service.js';
 import { ResumeController } from './resume.controller.js';
@@ -27,7 +28,9 @@ const mockResumeDto = {
 
 const mockResumeDetailDto = {
   ...mockResumeDto,
-  content: 'Contenu',
+  content: emptyResumeContent(),
+  hasUnpublishedChanges: false,
+  revision: 1,
 };
 
 describe('ResumeController', () => {
@@ -54,7 +57,10 @@ describe('ResumeController', () => {
   });
 
   it('findPublic() should delegate to service', async () => {
-    const publicResume = { ...mockResumeDetailDto, isPublic: true };
+    const publicResume = {
+      publishedAt: '2026-01-01T00:00:00.000Z',
+      content: emptyResumeContent(),
+    };
     mockResumeService.findPublic.mockResolvedValue(publicResume);
 
     const result = await controller.findPublic();
@@ -73,7 +79,7 @@ describe('ResumeController', () => {
   });
 
   it('create(dto) should delegate with the dto', async () => {
-    const dto = { title: 'Mon CV', content: 'Contenu', isPublic: false };
+    const dto = { title: 'Mon CV', content: emptyResumeContent() };
     mockResumeService.create.mockResolvedValue(mockResumeDetailDto);
 
     const result = await controller.create(dto);
@@ -83,7 +89,7 @@ describe('ResumeController', () => {
   });
 
   it('update(id, dto) should delegate with id and dto', async () => {
-    const dto = { title: 'CV Mis à jour', content: 'Nouveau contenu', isPublic: true };
+    const dto = { title: 'CV Mis à jour', content: emptyResumeContent(), revision: 1 };
     const updatedResume = { ...mockResumeDetailDto, ...dto };
     mockResumeService.update.mockResolvedValue(updatedResume);
 

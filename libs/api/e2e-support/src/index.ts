@@ -4,4 +4,5 @@ export * from './lib/fake-issuer.js';
 export * from './lib/global-setup.js';
 export * from './lib/mailpit.js';
 export * from './lib/oidc-session.js';
+export * from './lib/resume-content.js';
 export * from './lib/test-data.js';

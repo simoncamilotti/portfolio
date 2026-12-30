@@ -1,3 +1,4 @@
+import { ApiError } from '@repo/api-client';
 import type { ResumeDto } from '@repo/contracts';
 import { toast } from 'sonner';
 import { ExternalLink, Globe, Link as LinkIcon, MoreHorizontal, Trash2 } from 'lucide-react';
@@ -26,8 +27,13 @@ export const ResumeItemMenu: FunctionComponent<ResumeItemMenuProps> = ({ resume 
   const { setResumeIsPublic } = useSetResumeIsPublic(resume.id);
 
   const handleSetPublic = async () => {
-    await setResumeIsPublic.mutateAsync();
-    toast.success(t('resume.toast.setPublic'));
+    try {
+      await setResumeIsPublic.mutateAsync();
+      toast.success(t('resume.toast.setPublic'));
+    } catch (error) {
+      const incomplete = error instanceof ApiError && error.status === 400;
+      toast.error(t(incomplete ? 'resume.toast.incomplete' : 'resume.toast.error'));
+    }
   };
 
   const handleDelete = async () => {

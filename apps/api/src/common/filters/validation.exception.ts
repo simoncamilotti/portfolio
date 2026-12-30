@@ -9,8 +9,8 @@ export interface ValidationError {
 export class ValidationException extends BadRequestException {
   readonly errors: ValidationError[];
 
-  constructor(issues: readonly StandardSchemaV1.Issue[]) {
-    super('The request is invalid.');
+  constructor(issues: readonly StandardSchemaV1.Issue[], message = 'The request is invalid.') {
+    super(message);
     this.errors = issues.map((issue) => ({
       path: (issue.path ?? [])
         .map((segment) => (typeof segment === 'object' ? segment.key : segment))

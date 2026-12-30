@@ -30,6 +30,8 @@ export const studio = {
       deleted: 'CV supprimé',
       linkCopied: 'Lien copié dans le presse-papier',
       linkRevoked: 'Lien de partage révoqué',
+      incomplete: 'CV incomplet : complétez-le dans les deux langues avant de le publier.',
+      error: 'Une erreur est survenue. Veuillez réessayer.',
       created: 'CV créé avec succès',
     },
     dialog: {

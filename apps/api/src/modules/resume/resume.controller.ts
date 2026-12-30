@@ -14,6 +14,8 @@ import { ApiNoContentResponse } from '@nestjs/swagger';
 import {
   type CreateResumeRequestDto,
   createResumeRequestDtoSchema,
+  type PublicResumeDto,
+  publicResumeDtoSchema,
   type ResumeDetailDto,
   resumeDetailDtoSchema,
   type ResumeDto,
@@ -43,8 +45,8 @@ export class ResumeController {
 
   @Public()
   @Get('public')
-  @ResponseSchema(resumeDetailDtoSchema)
-  async findPublic(): Promise<ResumeDetailDto> {
+  @ResponseSchema(publicResumeDtoSchema)
+  async findPublic(): Promise<PublicResumeDto> {
     return this._resumeService.findPublic();
   }
 

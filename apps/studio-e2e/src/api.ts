@@ -1,4 +1,9 @@
-import { issuerFromEnv, signAccessToken, uniqueUser } from '@repo/e2e-support';
+import {
+  completeResumeContent,
+  issuerFromEnv,
+  signAccessToken,
+  uniqueUser,
+} from '@repo/e2e-support';
 import { randomUUID } from 'node:crypto';
 
 /** Writes to the e2e API as a unique signed-in user: the tests create what they display. */
@@ -25,7 +30,10 @@ export async function createResume(
   title: string,
   options: { isPublic?: boolean } = {},
 ): Promise<{ id: string; title: string }> {
-  const response = await apiRequest('POST', '/api/resumes', { title, content: 'Contenu e2e' });
+  const response = await apiRequest('POST', '/api/resumes', {
+    title,
+    content: completeResumeContent(title),
+  });
   if (response.status !== 201) {
     throw new Error(`Resume creation: HTTP ${response.status}.`);
   }
