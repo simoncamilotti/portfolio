@@ -13,6 +13,7 @@ export class ProjectService {
 
   async findAll(): Promise<ProjectDto[]> {
     const projects = await this._prismaService.project.findMany({
+      orderBy: { createdAt: 'desc' },
       include: {
         tags: true,
       },

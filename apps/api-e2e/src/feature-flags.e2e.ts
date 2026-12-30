@@ -14,6 +14,20 @@ describe('feature flags', () => {
     expect(response.status).toBe(401);
   });
 
+  it('lists the flags by key', async () => {
+    const suffix = randomUUID();
+    for (const key of [`e2e-b-${suffix}`, `e2e-a-${suffix}`]) {
+      await request('POST', '/api/feature-flags', { user, body: { key, enabled: false } });
+    }
+
+    const flags = (await (await request('GET', '/api/feature-flags')).json()) as { key: string }[];
+
+    expect(flags.map(({ key }) => key).filter((key) => key.endsWith(suffix))).toEqual([
+      `e2e-a-${suffix}`,
+      `e2e-b-${suffix}`,
+    ]);
+  });
+
   it('creates and toggles a flag, listed publicly', async () => {
     const key = `e2e-${randomUUID()}`;
 
