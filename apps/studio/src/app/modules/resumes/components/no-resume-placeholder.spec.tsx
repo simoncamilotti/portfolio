@@ -12,6 +12,6 @@ describe('NoResumePlaceholder', () => {
   it('should render an SVG icon', () => {
     const { container } = render(<NoResumePlaceholder />);
 
-    expect(container.querySelector('svg')).toBeDefined();
+    expect(container.querySelector('svg')).not.toBeNull();
   });
 });
