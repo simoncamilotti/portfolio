@@ -3,6 +3,8 @@ import { Briefcase, Globe, GraduationCap, Heart, MapPin, Wrench } from 'lucide-r
 import type { FunctionComponent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import portrait from '../../../../assets/portrait.jpg';
+
 const stagger = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.06 } },
@@ -71,7 +73,13 @@ export const PublicCV: FunctionComponent = () => {
           {/* Identity */}
           <div className="p-8 border-b border-border">
             <div className="w-[128px] h-[128px] rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-2xl font-bold text-primary mb-5">
-              <img className="rounded-full" src="/Portrait.jpg" alt="SC" />
+              <img
+                className="rounded-full"
+                src={portrait}
+                alt="Simon Camilotti"
+                width={128}
+                height={128}
+              />
             </div>
             <h3 className="text-xl font-bold text-foreground tracking-tight">Simon Camilotti</h3>
             <p className="text-sm text-primary font-medium mt-1">{t('cv.jobTitle')}</p>
