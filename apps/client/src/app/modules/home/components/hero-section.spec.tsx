@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 
+import { HeroSection } from './hero-section.js';
+
 vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, initial, animate, transition, ...props }: any) => (
@@ -9,34 +11,26 @@ vi.mock('framer-motion', () => ({
 }));
 
 describe('HeroSection', () => {
-  it('should render the main heading', async () => {
-    const { HeroSection } = await import('./hero-section.js');
-
+  it('should render the main heading', () => {
     render(<HeroSection />);
 
     expect(screen.getByRole('heading', { level: 1 })).toBeDefined();
     expect(screen.getByText('Software Engineer')).toBeDefined();
   });
 
-  it('should render the availability badge', async () => {
-    const { HeroSection } = await import('./hero-section.js');
-
+  it('should render the availability badge', () => {
     render(<HeroSection />);
 
     expect(screen.getByText('Disponible')).toBeDefined();
   });
 
-  it('should render the CV link', async () => {
-    const { HeroSection } = await import('./hero-section.js');
-
+  it('should render the CV link', () => {
     render(<HeroSection />);
 
     expect(screen.getByText('Voir mon CV').getAttribute('href')).toBe('#resume');
   });
 
-  it('should render social links', async () => {
-    const { HeroSection } = await import('./hero-section.js');
-
+  it('should render social links', () => {
     render(<HeroSection />);
 
     const links = screen.getAllByRole('link');

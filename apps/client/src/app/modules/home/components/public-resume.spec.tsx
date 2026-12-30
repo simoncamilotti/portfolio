@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 
+import { PublicResume } from './public-resume.js';
+
 vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, initial, whileInView, viewport, transition, ...props }: any) => (
@@ -9,25 +11,19 @@ vi.mock('framer-motion', () => ({
 }));
 
 describe('PublicResume', () => {
-  it('should render the CV heading', async () => {
-    const { PublicResume } = await import('./public-resume.js');
-
+  it('should render the CV heading', () => {
     render(<PublicResume />);
 
     expect(screen.getByText('Curriculum Vitae')).toBeDefined();
   });
 
-  it('should set the correct section id', async () => {
-    const { PublicResume } = await import('./public-resume.js');
-
+  it('should set the correct section id', () => {
     const { container } = render(<PublicResume />);
 
-    expect(container.querySelector('#resume')).toBeDefined();
+    expect(container.querySelector('#resume')).not.toBeNull();
   });
 
-  it('should render the CV content', async () => {
-    const { PublicResume } = await import('./public-resume.js');
-
+  it('should render the CV content', () => {
     render(<PublicResume />);
 
     expect(screen.getByText('Simon Camilotti')).toBeDefined();
