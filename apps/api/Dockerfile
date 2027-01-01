@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # API image. Build context: the repository root.
 #   Start the API:        (default command)
 #   Apply the migrations: node_modules/.bin/prisma migrate deploy   (run by a Kubernetes Job, never at startup)
